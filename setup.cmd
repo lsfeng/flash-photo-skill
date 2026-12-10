@@ -12,7 +12,7 @@ if not exist "%PY%" (
 "%PY%" -m pip install --disable-pip-version-check -r "%~dp0scripts\requirements-studio.txt"
 if errorlevel 1 exit /b 1
 if /i "%~1"=="--onnx" exit /b 0
-"%PY%" -m pip install --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu torch==2.11.0 torchvision==0.26.0
+"%PY%" -m pip install --disable-pip-version-check --index-url https://download.pytorch.org/whl/cu128 torch==2.11.0+cu128 torchvision==0.26.0+cu128
 if errorlevel 1 exit /b 1
 "%PY%" -m pip install --disable-pip-version-check -r "%~dp0scripts\requirements-models.txt"
 if errorlevel 1 exit /b 1

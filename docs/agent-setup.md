@@ -4,13 +4,13 @@
 
 ## 可以直接发给 Agent 的话
 
-> 帮我在这台 Windows 电脑上安装闪光灯 Skill。请先读 https://github.com/Leipengpeng/flash-photo-skill/blob/main/docs/agent-setup.md ，检查 Python 和已有模型缓存，告诉我需要亲自下载哪个文件。我把文件路径发给你以后，请完成安装，用我指定的一张照片导出原尺寸 PNG，再复用同一张照片的深度和法线打开打光台。最后把成品位置、原图和成品的宽高发给我。
+> 帮我在这台 Windows 电脑上安装闪光灯 Skill。请先读 https://github.com/lsfeng/flash-photo-skill/blob/gpu/docs/agent-setup.md ，检查 Python 和已有模型缓存，告诉我需要亲自下载哪个文件。我把文件路径发给你以后，请完成安装，用我指定的一张照片导出原尺寸 PNG，再复用同一张照片的深度和法线打开打光台。最后把成品位置、原图和成品的宽高发给我。
 
 ## 1. 部署前准备什么
 
-- **电脑和 Agent**：本指南的命令适用于 Windows x64、64 位 Python 3.13 和 PowerShell。Codex 或 DeepSeek Harness 需要能在这台电脑执行命令、读写 Skill 和照片目录。CPU 即可运行。请在 Agent 实际使用的终端执行下面的检查，预期看到 `3.13.x 64`。需要安装 Python 时，安装后重开终端再检查。[Python 官方 Windows 下载页](https://www.python.org/downloads/windows/)
+- **电脑和 Agent**：本指南的命令适用于 Windows x64、64 位 Python 3.13 和 PowerShell。Codex 或 DeepSeek Harness 需要能在这台电脑执行命令、读写 Skill 和照片目录。GPU 加速需要支持 CUDA 12.8 的 NVIDIA 显卡和驱动。请在 Agent 实际使用的终端执行下面的检查，预期看到 `3.13.x 64`。需要安装 Python 时，安装后重开终端再检查。[Python 官方 Windows 下载页](https://www.python.org/downloads/windows/)
 - **使用范围**：先阅读两款模型各自的非商用研究许可，确认本次用途符合条款。安装包提供工具，权重取自各自作者。需要联网的环节是首次取得代码、权重和 Python 依赖；模型准备完成后，处理照片可在本机离线进行。[模型许可与出处](../licenses/MODELS.md)
-- **磁盘和网络**：两份原始权重合计约 389 MB，Python、CPU 版 PyTorch 和其他依赖另占空间。首次安装需能访问 Google Drive、Hugging Face、GitHub 原始文件、PyPI 和 PyTorch 下载站。准备一张能由本机读取的 JPG 或 PNG 用于验收。
+- **磁盘和网络**：两份原始权重合计约 389 MB，Python、CUDA 版 PyTorch 和其他依赖另占空间，仅 Windows 版 PyTorch 下载约 2.8 GB。首次安装需能访问 Google Drive、Hugging Face、GitHub 原始文件、PyPI 和 PyTorch 下载站。准备一张能由本机读取的 JPG 或 PNG 用于验收。
 
 ```powershell
 python -c "import sys, struct; print(sys.version.split()[0], struct.calcsize('P') * 8)"
@@ -35,9 +35,9 @@ if ((Get-FileHash -LiteralPath $dsine -Algorithm SHA256).Hash -ne $expected) {
 
 ## 3. 让 Agent 安装
 
-1. 下载[发布版 ZIP](https://raw.githubusercontent.com/Leipengpeng/flash-photo-skill/main/flash-photo-skill.zip)。ZIP 内已有 `flash-photo-skill` 文件夹。Codex 解压到 `%USERPROFILE%\.codex\skills\`；DeepSeek Harness 解压到**所选工作区**的 `.dsh\skills\`。最终路径应该只有一层 `flash-photo-skill`，里面可同时看到 `SKILL.md`、`setup.cmd`、`run.cmd`。
+1. 下载[发布版 ZIP](https://raw.githubusercontent.com/lsfeng/flash-photo-skill/gpu/flash-photo-skill.zip)。ZIP 内已有 `flash-photo-skill` 文件夹。Codex 解压到 `%USERPROFILE%\.codex\skills\`；DeepSeek Harness 解压到**所选工作区**的 `.dsh\skills\`。最终路径应该只有一层 `flash-photo-skill`，里面可同时看到 `SKILL.md`、`setup.cmd`、`run.cmd`。
 2. 在包含这三个文件的目录打开 PowerShell。**默认缓存**是 `%USERPROFILE%\.cache\flash-photo-research`。想把模型放到其他盘，可以先执行 `$env:PHOTO_LIGHT_HOME = 'D:\模型\flash-photo-research'`，并让以后执行打光的 Agent 也使用这个值。手动取得 Apple 文件时，将两份文件放进该缓存的 `weights\` 子目录，保留原名。
-3. 将下方命令的路径换成实际的 DSINE 文件。脚本使用当前 `python` 建立 Skill 专用的 `.venv`，安装 CPU 依赖，把 DSINE 复制进缓存，再从上游补齐 Apple 权重、配置和两套模型的推理代码。它会复用校验通过的缓存文件。[安装脚本](../setup.cmd) · [下载地址和 SHA-256 完整清单](../scripts/model-sources.json)
+3. 将下方命令的路径换成实际的 DSINE 文件。脚本使用当前 `python` 建立 Skill 专用的 `.venv`，安装 CUDA 12.8 版 PyTorch，把 DSINE 复制进缓存，再从上游补齐 Apple 权重、配置和两套模型的推理代码。它会复用校验通过的缓存文件。[安装脚本](../setup.cmd) · [下载地址和 SHA-256 完整清单](../scripts/model-sources.json)
 
 ```powershell
 .\setup.cmd "D:\模型\exp001_cvpr2024\dsine.pt"
@@ -62,7 +62,7 @@ if ($LASTEXITCODE -ne 0) { throw '出图失败，请检查上一条命令的输�
 
 | 验收项 | 从哪里看 |
 | --- | --- |
-| 两款原始模型实际参与推理 | 打开 `出图\场景记录.json`。新照片第一次推理应记录 `depth = Depth Pro 2-S`、`normal = DSINE`、`provider = Upstream PyTorch CPU`。同目录可查看 `深度预览.png` 和 `法线.png`。 |
+| 两款原始模型实际参与推理 | 打开 `出图\场景记录.json`。新照片第一次推理应记录 `depth = Depth Pro 2-S`、`normal = DSINE`、`provider = Upstream PyTorch CUDA`。同目录可查看 `深度预览.png` 和 `法线.png`。 |
 | 交付图保持原片宽高 | 打开 `出图\人像-补光.png`，文件名随照片名变化。对照 PNG 属性中的尺寸与记录里的 `original_size`，手机竖拍按照片实际显示方向核对。 |
 | 网页能继续改灯 | 在 `打光台\打光台.html` 中换一个灯位、导出一张 PNG。转移网页时复制整个 `打光台` 文件夹，其中的 `native.js` 用于原尺寸导出。 |
 

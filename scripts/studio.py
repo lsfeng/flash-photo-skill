@@ -26,7 +26,7 @@ from pathlib import Path as S
 from uuid import uuid4
 import shutil,numpy as A,sys
 sys.path.insert(0,str(S(__file__).resolve().parent))
-from research_models import network as l,provider as s
+from research_models import network as l,provider as s,compatible_provider
 from PIL import Image as C,ImageOps as A4,ImageCms as t
 d=S(__file__).resolve().parents[1]
 e=W.loads((d/'scripts/lights.json').read_text(encoding=K))
@@ -78,7 +78,7 @@ def A9(root,key):
 	for B in root.rglob(y):
 		try:
 			A=W.loads(B.read_text(encoding=K))
-			if A.get('provider')!=s()or A.get('geometry_schema')!=1 or tuple(A.get(B)for B in('sha256','focal_px','depth_side','normal_tile_size'))!=key:continue
+			if not compatible_provider(A.get('provider'),s())or A.get('geometry_schema')!=1 or tuple(A.get(B)for B in('sha256','focal_px','depth_side','normal_tile_size'))!=key:continue
 			for(F,G)in[(h,A['original_size']),(i,A[E]),(j,A[E])]:
 				with C.open(B.parent/F)as D:
 					if list(D.size)!=G:raise Y('geometry dimensions')
@@ -104,7 +104,7 @@ def A1(args):
 		R=F;J('3/3  原尺寸资源和三维打光台',flush=D)
 		if B.png:from direct_png import render;AC=next(A for A in e if A[k]==B.preset);J('正在合成原尺寸 PNG',flush=D);render(L,V,a,c,Q,B.aim,AC['lights'],E/(H.stem+A3))
 		else:A0=T(1,1200/G(O,P));R=G(1,X(O*A0)),G(1,X(P*A0));AD=f(format='flash-photo-studio-1',title=H.stem,wh=list(R),K=[[Q/O,0,.5],[0,Q/P,.5],[0,0,1]],bounds=c,aim=B.aim,preset=[A[k]for A in e].index(B.preset),nativeSize=[O,P],photo=M(L.resize(R,C.Resampling.LANCZOS)),normal=M(V.resize(R,C.Resampling.NEAREST)),depth=M(r.resize(R,C.Resampling.NEAREST)),display=M(p.resize(R,C.Resampling.LANCZOS)));AE=f(photo=M(L),normal=M(V),depth=M(r));(E/'native.js').write_text('window.nativeLightSources='+W.dumps(AE,separators=(',',':'))+';',encoding=K);AF=(d/b).read_text(encoding=K);AG=W.dumps(AD,ensure_ascii=g,separators=(',',':')).replace('<','\\u003c');(E/b).write_text(AF.replace('id="photo-scene">null</script>','id="photo-scene">'+AG+'</script>',1),encoding=K)
-		V.save(E/h);a.save(E/i);p.save(E/j);AH=f(source=H.name,sha256=w,geometry_schema=1,focal_px=Q,depth_log_bounds=c,depth_side=B.depth_side,normal_tile_size=B.tile,geometry_reused=bool(n),original_size=[O,P],preview_size=R,depth_size=a.size,normal_size=V.size,normal_tiles=z,depth='Depth Pro 2-S',normal='DSINE',provider=s(),preset=B.preset,aim=B.aim);(E/y).write_text(W.dumps(AH,ensure_ascii=g,indent=2),encoding=K)
+		V.save(E/h);a.save(E/i);p.save(E/j);AH=f(source=H.name,sha256=w,geometry_schema=1,focal_px=Q,depth_log_bounds=c,depth_side=B.depth_side,normal_tile_size=B.tile,geometry_reused=bool(n),original_size=[O,P],preview_size=R,depth_size=a.size,normal_size=V.size,normal_tiles=z,depth='Depth Pro 2-S',normal='DSINE',provider=x['provider'] if n else s(),preset=B.preset,aim=B.aim);(E/y).write_text(W.dumps(AH,ensure_ascii=g,indent=2),encoding=K)
 		if any(A.resolve()==H for A in(U/A.name for A in E.iterdir())):raise Y('Choose a different output folder')
 		U.mkdir(exist_ok=D)
 		for A1 in E.iterdir():os.replace(A1,U/A1.name)
